@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@100..800&family=Suranna&family=Tenali+Ramakrishna&family=Noto+Sans+Telugu:wght@300;400;500;600;700;800&display=swap');
+
+@font-face {
+  font-family: 'SiriVennela';
+  src: local('SiriVennela'),
+       local('Siri Vennela'),
+       url('/fonts/SiriVennela-Regular.ttf') format('truetype'),
+       url('/SiriVennela-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'AnekTelugu';
+  src: local('AnekTelugu'),
+       local('Anek Telugu'),
+       url('/fonts/AnekTelugu-VariableFont_wdth.ttf') format('truetype'),
+       url('/AnekTelugu-VariableFont_wdth.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-heading: 'SiriVennela', 'Suranna', 'Tenali Ramakrishna', cursive, serif, sans-serif;
+  --font-body: 'AnekTelugu', 'Anek Telugu', 'Noto Sans Telugu', system-ui, -apple-system, sans-serif;
+  --color-parchment: #FDF8F0;
+  --color-maroon: #8B1E1E;
+  --color-maroon-dark: #6E1515;
+  --color-turmeric: #D97706;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-parchment);
+  color: #2D2319;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings strictly use SiriVennela */
+h1, h2, h3, .site-banner-title, .brand-title, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+/* Body, p, span, input, textarea, button, badge strictly use AnekTelugu */
+body, p, span, input, textarea, button, select, label, .badge, .card, .font-body {
+  font-family: var(--font-body);
+}
+
+/* Muggu (Rangoli) traditional pattern banner */
+.muggu-border-pattern {
+  background-color: #8B1E1E;
+  background-image: radial-gradient(#FDE68A 1.2px, transparent 1.2px), radial-gradient(#FDE68A 1.2px, #8B1E1E 1.2px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.muggu-svg-border {
+  background-repeat: repeat-x;
+  background-size: 40px 12px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5EADB;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4C3AC;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B59F82;
+}

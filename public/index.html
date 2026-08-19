@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>పద సంపద (PadaSampada) - సాంకేతిక పదాల తెలుగు వ్యక్తీకరణ</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React 18 & Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Google Fonts Fallbacks & Custom Local Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@300;400;500;600;700;800&family=Suranna&family=Tenali+Ramakrishna&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'SiriVennela';
+      src: local('SiriVennela'), local('Siri Vennela'), url('./fonts/SiriVennela-Regular.ttf') format('truetype'), url('./SiriVennela-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'AnekTelugu';
+      src: local('AnekTelugu'), local('Anek Telugu'), url('./fonts/AnekTelugu-VariableFont_wdth.ttf') format('truetype'), url('./AnekTelugu-VariableFont_wdth.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --font-heading: 'SiriVennela', 'Suranna', 'Tenali Ramakrishna', cursive, serif, sans-serif;
+      --font-body: 'AnekTelugu', 'Anek Telugu', 'Noto Sans Telugu', system-ui, sans-serif;
+    }
+    body {
+      font-family: var(--font-body);
+      background-color: #FDF8F0;
+      color: #2D2319;
+      line-height: 1.65;
+    }
+    h1, h2, h3, .site-banner-title {
+      font-family: var(--font-heading);
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+    body, p, span, input, textarea, button, select, label {
+      font-family: var(--font-body);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const STORAGE_KEY = 'padasampada_single_v6';
+
+    const SEED_DATA = [
+      {
+        id: 'term_railway_station',
+        englishTerm: 'Railway Station',
+        englishDefinition: 'A place where trains regularly stop for passengers to get on and off or for goods to be loaded.',
+        category: 'దైనందిన సాంకేతికత',
+        requestedBy: 'భాషాభిమాని',
+        createdAt: new Date().toISOString(),
+        proposals: [
+          {
+            id: 'prop_railurevu',
+            termId: 'term_railway_station',
+            teluguWord: 'రైలురేవు',
+            pronunciation: 'Railurevu',
+            meaning: 'ఓడలు ఆగే రేవు (port/harbor) లాగే రైళ్లు ఆగి ప్రయాణికులు ఎక్కిదిగే స్థావరం. చిన్నదైన, సహజమైన తెలుగింపు.',
+            exampleSentence: 'సాయంత్రం 5 గంటలకి సికింద్రాబాద్ రైలురేవు వద్ద కలుద్దాం.',
+            submittedBy: 'విజ్ఞాన అన్వేషకుడు',
+            createdAt: new Date().toISOString(),
+            upvotes: 1,
+            downvotes: 0,
+            voters: {},
+            isVerified: false
+          }
+        ],
+        status: 'feed'
+      }
+    ];
+
+    function evaluateTerm(term) {
+      if (!term.proposals || term.proposals.length === 0) {
+        return { ...term, status: 'feed' };
+      }
+
+      const eligible = term.proposals.filter(p => {
+        const net = (p.upvotes || 0) - (p.downvotes || 0);
+        const total = (p.upvotes || 0) + (p.downvotes || 0);
+        const ratio = total > 0 ? (p.upvotes / total) : 1;
+        return net >= 3 && ratio >= 0.65;
+      });
+
+      if (eligible.length === 0) {
+        const resetProps = term.proposals.map(p => ({ ...p, isVerified: false }));
+        return { ...term, proposals: resetProps, status: 'feed' };
+      }
+
+      eligible.sort((a, b) => ((b.upvotes - b.downvotes) - (a.upvotes - a.downvotes)));
+      const best = eligible[0];
+
+      const updatedProps = term.proposals.map(p => ({
+        ...p,
+        isVerified: p.id === best.id
+      }));
+
+      return {
+        ...term,
+        proposals: updatedProps,
+        status: 'hallOfFame'
+      };
+    }
+
+    function MugguMandala({ className = "w-8 h-8 text-amber-300" }) {
+      return (
+        <svg viewBox="0 0 100 100" fill="none" className={className}>
+          <circle cx="50" cy="50" r="6" fill="currentColor" />
+          <circle cx="50" cy="50" r="14" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" />
+          <path d="M50 36 C42 20, 58 20, 50 36 M50 64 C42 80, 58 80, 50 64 M36 50 C20 42, 20 58, 36 50 M64 50 C80 42, 80 58, 64 50" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="50" cy="18" r="2.5" fill="currentColor" />
+          <circle cx="50" cy="82" r="2.5" fill="currentColor" />
+          <circle cx="18" cy="50" r="2.5" fill="currentColor" />
+          <circle cx="82" cy="50" r="2.5" fill="currentColor" />
+        </svg>
+      );
+    }
+
+    function SankranthiKite({ className = "w-6 h-6 text-amber-300" }) {
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className={className}>
+          <polygon points="32,6 56,32 32,54 8,32" stroke="currentColor" strokeWidth="2.5" fill="currentColor" fillOpacity="0.15" />
+          <line x1="32" y1="6" x2="32" y2="54" stroke="currentColor" strokeWidth="2" />
+          <polygon points="32,54 26,62 38,62" fill="currentColor" />
+        </svg>
+      );
+    }
+
+    function SankranthiSugarcane({ className = "w-6 h-6 text-amber-300" }) {
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className={className}>
+          <path d="M18 58 L46 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M46 58 L18 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M46 6 C52 4, 56 10, 58 14" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M18 6 C12 4, 8 10, 6 14" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    }
+
+    function App() {
+      const [terms, setTerms] = useState(() => {
+        try {
+          const s = localStorage.getItem(STORAGE_KEY);
+          if (s) {
+            const p = JSON.parse(s);
+            if (Array.isArray(p) && p.length > 0) return p.map(evaluateTerm);
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATA));
+          return SEED_DATA.map(evaluateTerm);
+        } catch { return SEED_DATA; }
+      });
+
+      const [userId] = useState(() => 'user_' + Math.random().toString(36).substring(2, 6));
+      const [activeTab, setActiveTab] = useState('feed');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [showAddModal, setShowAddModal] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const [engTerm, setEngTerm] = useState('');
+      const [engDef, setEngDef] = useState('');
+      const [initTelugu, setInitTelugu] = useState('');
+      const [initMeaning, setInitMeaning] = useState('');
+      const [propState, setPropState] = useState({});
+
+      const showToastMsg = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const save = (newTerms) => {
+        setTerms(newTerms);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newTerms));
+      };
+
+      const handleVote = (termId, propId, type) => {
+        const updated = terms.map(t => {
+          if (t.id !== termId) return t;
+          const updatedProps = t.proposals.map(p => {
+            if (p.id !== propId) return p;
+            const voters = { ...(p.voters || {}) };
+            const prev = voters[userId];
+            let up = p.upvotes || 0;
+            let down = p.downvotes || 0;
+
+            if (prev === type) {
+              delete voters[userId];
+              if (type === 'up') up = Math.max(0, up - 1);
+              if (type === 'down') down = Math.max(0, down - 1);
+            } else {
+              if (prev === 'up') up = Math.max(0, up - 1);
+              if (prev === 'down') down = Math.max(0, down - 1);
+              voters[userId] = type;
+              if (type === 'up') up += 1;
+              if (type === 'down') down += 1;
+            }
+
+            return { ...p, upvotes: up, downvotes: down, voters };
+          });
+
+          return evaluateTerm({ ...t, proposals: updatedProps });
+        });
+
+        save(updated);
+      };
+
+      const handleAddProposal = (termId) => {
+        const curr = propState[termId] || {};
+        if (!curr.word || !curr.word.trim()) return;
+
+        const newP = {
+          id: 'prop_' + Date.now(),
+          termId,
+          teluguWord: curr.word.trim(),
+          pronunciation: curr.word.trim(),
+          meaning: curr.meaning ? curr.meaning.trim() : 'ఆంగ్ల భావనకు తగిన తెలుగు వ్యక్తీకరణ.',
+          submittedBy: curr.author ? curr.author.trim() : 'తెలుగు మిత్రుడు',
+          createdAt: new Date().toISOString(),
+          upvotes: 1,
+          downvotes: 0,
+          voters: { [userId]: 'up' },
+          isVerified: false
+        };
+
+        const updated = terms.map(t => {
+          if (t.id !== termId) return t;
+          const interim = { ...t, proposals: [newP, ...t.proposals], status: 'feed' };
+          return evaluateTerm(interim);
+        });
+
+        save(updated);
+        setPropState(prev => ({ ...prev, [termId]: { word: '', meaning: '', author: '', open: false } }));
+        showToastMsg('✨ నూతన పదం చేర్చబడింది! ఓటింగ్ కోసం ఇది ప్రత్యక్ష ఫీడ్‌కు మారింది.');
+      };
+
+      const handleCreateEnglish = (e) => {
+        e.preventDefault();
+        if (!engTerm.trim()) return;
+
+        const proposals = [];
+        if (initTelugu.trim()) {
+          proposals.push({
+            id: 'prop_' + Date.now(),
+            termId: 'term_' + Date.now(),
+            teluguWord: initTelugu.trim(),
+            pronunciation: initTelugu.trim(),
+            meaning: initMeaning.trim() || 'ఆంగ్ల భావనకు తగిన తెలుగు పదం.',
+            submittedBy: 'తెలుగు అన్వేషకుడు',
+            createdAt: new Date().toISOString(),
+            upvotes: 1,
+            downvotes: 0,
+            voters: { [userId]: 'up' },
+            isVerified: false
+          });
+        }
+
+        const newTerm = evaluateTerm({
+          id: 'term_' + Date.now(),
+          englishTerm: engTerm.trim(),
+          englishDefinition: engDef.trim(),
+          category: 'దైనందిన సాంకేతికత',
+          requestedBy: 'తెలుగు మిత్రుడు',
+          createdAt: new Date().toISOString(),
+          proposals,
+          status: 'feed'
+        });
+
+        save([newTerm, ...terms]);
+        setShowAddModal(false);
+        setEngTerm(''); setEngDef(''); setInitTelugu(''); setInitMeaning('');
+        showToastMsg('✨ కొత్త పదం చేర్చబడింది!');
+      };
+
+      const filtered = terms.filter(t => {
+        if (activeTab === 'hallOfFame' && t.status !== 'hallOfFame') return false;
+        if (activeTab === 'feed' && t.status !== 'feed') return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const mE = t.englishTerm.toLowerCase().includes(q) || (t.englishDefinition||'').toLowerCase().includes(q);
+          const mT = t.proposals.some(p => p.teluguWord.toLowerCase().includes(q) || p.meaning.toLowerCase().includes(q));
+          return mE || mT;
+        }
+        return true;
+      });
+
+      return (
+        <div className="min-h-screen pb-20">
+          <div className="w-full h-3 bg-[#6E1515]"></div>
+
+          {/* Centered Brand Header with Sankranthi Motifs */}
+          <header className="bg-gradient-to-b from-[#8B1E1E] to-[#751616] text-white px-4 sm:px-6 py-8 shadow-sm text-center">
+            <div className="max-w-4xl mx-auto flex flex-col items-center justify-center space-y-3">
+              <div className="flex items-center justify-center gap-3">
+                <SankranthiKite className="w-6 h-6 text-amber-300" />
+                <MugguMandala className="w-8 h-8 text-amber-300" />
+                <SankranthiSugarcane className="w-6 h-6 text-amber-300" />
+              </div>
+
+              <div>
+                <h1 className="text-[51px] font-normal text-white leading-tight">పద సంపద</h1>
+                <p className="text-xs sm:text-sm text-amber-200 mt-1">కొత్త భావనలకు తెలుగు పదాల సృష్టి • Traditional & Modern Coined Words</p>
+              </div>
+
+              <div className="pt-2">
+                <button onClick={() => setShowAddModal(true)} className="px-5 py-2 bg-amber-400 text-[#6E1515] font-bold text-xs sm:text-sm rounded-xl shadow-xs cursor-pointer">
+                  + కొత్త ఆంగ్ల పదం
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+            
+            {/* Tabs */}
+            <div className="flex justify-between items-center pb-3 border-b border-[#E3D4C0]">
+              <div className="flex gap-2">
+                <button onClick={() => setActiveTab('feed')} className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl ${activeTab === 'feed' ? 'bg-[#8B1E1E] text-white shadow-xs' : 'bg-white text-stone-700 border border-[#E3D4C0]'}`}>
+                  ప్రత్యక్ష ఫీడ్ (Live Feed) — {terms.filter(t => t.status === 'feed').length}
+                </button>
+                <button onClick={() => setActiveTab('hallOfFame')} className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl ${activeTab === 'hallOfFame' ? 'bg-[#8B1E1E] text-white shadow-xs' : 'bg-white text-stone-700 border border-[#E3D4C0]'}`}>
+                  హాల్ ఆఫ్ ఫేమ్ (3+ ఓట్లతో స్థిరపడినవి) — {terms.filter(t => t.status === 'hallOfFame').length}
+                </button>
+              </div>
+
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="వెతకండి..."
+                className="px-3.5 py-1.5 text-xs bg-white border border-[#D8C7B0] rounded-xl"
+              />
+            </div>
+
+            {/* List */}
+            {filtered.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E3D4C0] p-10 text-center text-stone-600 text-sm shadow-xs">
+                {activeTab === 'hallOfFame' ? 'ఇంకా ఏ పదమూ 3 ఓట్లు సాధించి హాల్ ఆఫ్ ఫేమ్‌కి చేరలేదు. ప్రత్యక్ష ఫీడ్‌లో ఉన్న పదాలకు ఓటు వేయండి!' : 'ఈ విభాగంలో పదాలు లేవు.'}
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {filtered.map(term => {
+                  const curr = propState[term.id] || {};
+                  return (
+                    <div key={term.id} className="bg-white rounded-2xl border border-[#E3D4C0] p-5 sm:p-6 shadow-2xs">
+                      
+                      {/* Top English term & concept */}
+                      <div className="pb-3 border-b border-stone-100 flex justify-between items-start">
+                        <div>
+                          <div className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full inline-block mb-1 border border-amber-200">
+                            {term.category}
+                          </div>
+                          <h2 className="text-2xl sm:text-3xl font-bold text-[#8B1E1E]">{term.englishTerm}</h2>
+                          {term.englishDefinition && <p className="text-xs sm:text-sm text-stone-600 mt-1">{term.englishDefinition}</p>}
+                        </div>
+
+                        <button onClick={() => setPropState(p => ({ ...p, [term.id]: { ...curr, open: !curr.open } }))} className="text-xs font-bold text-[#8B1E1E] bg-[#FAF5EC] border border-[#DECDB7] px-3.5 py-1.5 rounded-xl cursor-pointer">
+                          {curr.open ? 'రద్దు' : '+ నా తెలుగు పదం'}
+                        </button>
+                      </div>
+
+                      {/* Inline Add Proposal */}
+                      {curr.open && (
+                        <div className="my-4 p-4 bg-[#FAF5EC] rounded-xl border border-[#D97706]/40 flex flex-col sm:flex-row gap-2.5">
+                          <input
+                            type="text"
+                            value={curr.word || ''}
+                            onChange={e => setPropState(p => ({ ...p, [term.id]: { ...curr, word: e.target.value } }))}
+                            placeholder="కనిపెట్టిన తెలుగు పదం..."
+                            className="flex-1 px-3 py-2 text-sm bg-white border border-[#D8C7B0] rounded-xl"
+                          />
+                          <input
+                            type="text"
+                            value={curr.meaning || ''}
+                            onChange={e => setPropState(p => ({ ...p, [term.id]: { ...curr, meaning: e.target.value } }))}
+                            placeholder="ఎందుకు / అర్థం..."
+                            className="flex-1 px-3 py-2 text-xs bg-white border border-[#D8C7B0] rounded-xl"
+                          />
+                          <button onClick={() => handleAddProposal(term.id)} className="px-4 py-2 bg-[#8B1E1E] text-white text-xs font-bold rounded-xl cursor-pointer">
+                            చేర్చు (+1 ఓటు)
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Proposals list */}
+                      <div className="mt-4 space-y-3">
+                        {term.proposals.map(prop => {
+                          const userVote = prop.voters ? prop.voters[userId] : undefined;
+                          const net = (prop.upvotes || 0) - (prop.downvotes || 0);
+
+                          return (
+                            <div key={prop.id} className={`p-4 rounded-xl border flex justify-between items-center ${prop.isVerified ? 'bg-amber-50/90 border-amber-300' : 'bg-[#FCFAF6] border-[#E8DCD0]'}`}>
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <h3 className="text-2xl sm:text-3xl text-[#8B1E1E] font-normal">{prop.teluguWord}</h3>
+                                  {prop.isVerified && <span className="text-[10px] bg-[#D97706] text-white px-2.5 py-0.5 rounded-full font-bold">అధికారిక పదం</span>}
+                                </div>
+                                <p className="text-xs sm:text-sm text-stone-700"><strong>ఎందుకు / అర్థం:</strong> {prop.meaning}</p>
+                                {prop.exampleSentence && <p className="text-[11px] text-stone-500 italic">ఉదాహరణ: &ldquo;{prop.exampleSentence}&rdquo;</p>}
+                                <div className="text-[10px] text-stone-400">ప్రతిపాదించినవారు: {prop.submittedBy}</div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border">
+                                <button onClick={() => handleVote(term.id, prop.id, 'up')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${userVote === 'up' ? 'bg-emerald-600 text-white' : 'text-stone-700 hover:text-emerald-700'} cursor-pointer`}>
+                                  ▲ {prop.upvotes || 0}
+                                </button>
+                                <span className="text-xs font-bold text-stone-600 px-1.5">{net}</span>
+                                <button onClick={() => handleVote(term.id, prop.id, 'down')} className={`px-2.5 py-1 text-xs font-bold rounded-lg ${userVote === 'down' ? 'bg-rose-600 text-white' : 'text-stone-700 hover:text-rose-700'} cursor-pointer`}>
+                                  ▼ {prop.downvotes || 0}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+
+          {/* Modal */}
+          {showAddModal && (
+            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-[#E3D4C0]">
+                <h3 className="text-xl text-[#8B1E1E] font-bold">కొత్త ఆంగ్ల పదం చేర్చండి</h3>
+                <form onSubmit={handleCreateEnglish} className="space-y-3">
+                  <input type="text" required value={engTerm} onChange={e => setEngTerm(e.target.value)} placeholder="ఆంగ్ల పదం (ఉదా: Artificial Intelligence)..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                  <textarea rows="2" value={engDef} onChange={e => setEngDef(e.target.value)} placeholder="ఆంగ్ల భావన వివరణ..." className="w-full px-3.5 py-2 border rounded-xl text-xs"></textarea>
+                  <div className="p-3 bg-amber-50 rounded-xl border space-y-2">
+                    <span className="text-xs font-bold text-amber-900 block">తెలుగు పదం (ఐచ్ఛికం):</span>
+                    <input type="text" value={initTelugu} onChange={e => setInitTelugu(e.target.value)} placeholder="తెలుగు పదం..." className="w-full px-3 py-1.5 border rounded-lg text-xs bg-white" />
+                    <input type="text" value={initMeaning} onChange={e => setInitMeaning(e.target.value)} placeholder="ఎందుకు / అర్థం..." className="w-full px-3 py-1.5 border rounded-lg text-xs bg-white" />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={() => setShowAddModal(false)} className="px-4 py-2 text-xs bg-stone-100 rounded-xl cursor-pointer">రద్దు</button>
+                    <button type="submit" className="px-5 py-2 text-xs bg-[#8B1E1E] text-white font-bold rounded-xl cursor-pointer">+ చేర్చండి</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {toast && (
+            <div className="fixed bottom-6 right-6 bg-[#6E1515] text-white px-4 py-3 rounded-2xl shadow-xl z-50 text-xs sm:text-sm border border-amber-300/40">
+              {toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

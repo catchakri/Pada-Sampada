@@ -1,0 +1,6 @@
+{
+  "name": "పద సంపద (PadaSampada) - Telugu Coined Words Dictionary",
+  "description": "A crowd-sourced Telugu coined-words dictionary for modern and tech concepts, featuring community proposals, upvoting, discussion, and open-data export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
